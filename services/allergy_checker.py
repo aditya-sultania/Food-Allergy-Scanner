@@ -15,3 +15,37 @@ def check_allergens(text, selected_allergies):
                 detected.add(keyword)
 
     return sorted(detected)
+
+
+def analyze_ingredients(ingredient_list, selected_allergies):
+
+    safe = []
+    unsafe = []
+
+    for ingredient in ingredient_list:
+
+        found = False
+
+        for allergy in selected_allergies:
+
+            keywords = ALLERGENS.get(allergy, [])
+
+            for keyword in keywords:
+
+                if keyword.lower() in ingredient.lower():
+
+                    unsafe.append({
+                        "ingredient": ingredient,
+                        "allergy": allergy
+                    })
+
+                    found = True
+                    break
+
+            if found:
+                break
+
+        if not found:
+            safe.append(ingredient)
+
+    return safe, unsafe

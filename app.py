@@ -1,7 +1,12 @@
 import streamlit as st
-from services.text_processor import clean_ocr_text
+from services.text_processor import (
+    clean_ocr_text,
+    extract_ingredients_section
+)
 from services.ocr import extract_text
 from services.allergy_checker import check_allergens
+from services.allergy_checker import analyze_ingredients
+from services.ingredient_parser import parse_ingredients
 
 st.title("🍎 AI Food Allergy Scanner")
 
@@ -26,36 +31,59 @@ if uploaded_file:
     st.image(uploaded_file)
 
     ocr_result = extract_text(uploaded_file)
+    
+    clean_text = clean_ocr_text(ocr_result)
+    
+    ingredients = extract_ingredients_section(clean_text)
+    ingredient_list = parse_ingredients(ingredients)
+        
+    st.subheader("Cleaned OCR Text")
+    
+    st.subheader("📋 Ingredients Found")
 
-    st.subheader("Detected Text")
+    for ingredient in ingredient_list:
+        st.write("•", ingredient)
 
-    for line in ocr_result:
-        st.write(line)
+    # detected = check_allergens(
+    #     ingredients,
+    #     allergies
+    # )
 
-    ocr_text = " ".join(ocr_result)
+    safe, unsafe = analyze_ingredients(ingredient_list,allergies)
 
-    detected = check_allergens(
-        ocr_text,
-        allergies
-    )
+    st.subheader("🔍 Analysis")
 
-    st.subheader("Analysis")
-
-    if detected:
-
+    if unsafe:
         st.error("Unsafe Product")
-
-        for item in detected:
-            st.write("•", item)
+        st.subheader("❌ Allergens Found")
+        for item in unsafe:
+            st.write(
+                f"🔴 {item['ingredient']} → {item['allergy']}"
+            )
 
     else:
+        st.success("Safe Product")
 
-        st.success("No selected allergens detected")
+    st.subheader("✅ Safe Ingredients")
+    
+    for ingredient in safe:
+        st.write("🟢", ingredient)
+
+
+
+    # st.subheader("Analysis")
+
+    # if detected:
+
+    #     st.error("Unsafe Product")
+
+    #     for item in detected:
+    #         st.write("•", item)
+
+    # else:
+
+    #     st.success("No selected allergens detected")
 
     
 
-    clean_text = clean_ocr_text(ocr_result)
-
-    st.subheader("Cleaned OCR Text")
-
-    st.write(clean_text)
+    
