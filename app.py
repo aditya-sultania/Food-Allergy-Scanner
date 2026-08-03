@@ -7,6 +7,8 @@ from services.ocr import extract_text
 from services.allergy_checker import check_allergens
 from services.allergy_checker import analyze_ingredients
 from services.ingredient_parser import parse_ingredients
+from services.gemini_service import GeminiService
+
 
 st.title("🍎 AI Food Allergy Scanner")
 
@@ -36,38 +38,39 @@ if uploaded_file:
     
     ingredients = extract_ingredients_section(clean_text)
     ingredient_list = parse_ingredients(ingredients)
-        
-    st.subheader("Cleaned OCR Text")
-    
-    st.subheader("📋 Ingredients Found")
 
-    for ingredient in ingredient_list:
-        st.write("•", ingredient)
+    # print(ingredient_list)
+    # st.subheader("Cleaned OCR Text")
+    
+    # st.subheader("📋 Ingredients Found")
+
+    # for ingredient in ingredient_list:
+    #     st.write("•", ingredient)
 
     # detected = check_allergens(
     #     ingredients,
     #     allergies
     # )
 
-    safe, unsafe = analyze_ingredients(ingredient_list,allergies)
+    # safe, unsafe = analyze_ingredients(ingredient_list,allergies)
 
-    st.subheader("🔍 Analysis")
+    # st.subheader("🔍 Analysis")
 
-    if unsafe:
-        st.error("Unsafe Product")
-        st.subheader("❌ Allergens Found")
-        for item in unsafe:
-            st.write(
-                f"🔴 {item['ingredient']} → {item['allergy']}"
-            )
+    # if unsafe:
+    #     st.error("Unsafe Product")
+    #     st.subheader("❌ Allergens Found")
+    #     for item in unsafe:
+    #         st.write(
+    #             f"🔴 {item['ingredient']} → {item['allergy']}"
+    #         )
 
-    else:
-        st.success("Safe Product")
+    # else:
+    #     st.success("Safe Product")
 
-    st.subheader("✅ Safe Ingredients")
-    
-    for ingredient in safe:
-        st.write("🟢", ingredient)
+    # st.subheader("✅ Safe Ingredients")
+
+    # for ingredient in safe:
+    #     st.write("🟢", ingredient)
 
 
 
@@ -85,5 +88,29 @@ if uploaded_file:
     #     st.success("No selected allergens detected")
 
     
+    gemini = GeminiService()
 
-    
+    with st.spinner("🤖 AI is analyzing the ingredient list..."):
+        analysis = gemini.analyze_ingredients(
+            ingredient_list,
+            allergies
+        )
+
+
+    st.header("🧠 AI Analysis")
+
+    if analysis["safe"]:
+        st.success("✅ Safe")
+    else:
+        st.error("⚠ Unsafe")
+
+    st.metric(
+        "Risk Level",
+        analysis["risk"]
+    )
+
+    st.subheader("Summary")
+    st.write(analysis["summary"])
+
+    st.subheader("Recommendation")
+    st.write(analysis["recommendation"])

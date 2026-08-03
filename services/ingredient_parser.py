@@ -1,18 +1,50 @@
 import re
 
 
+def normalize_ingredient(ingredient):
+
+    normalized = re.sub(r"\(\d+(\.\d+)?%\)", "", ingredient)
+
+    normalized = re.sub(r"\s+", " ", normalized)
+
+    return normalized.strip()
+
+
 def parse_ingredients(text):
 
-    # Split using commas
-    ingredients = re.split(r",", text)
+    ingredients = []
+    current = []
+    parentheses = 0
 
-    cleaned = []
+    for char in text:
 
-    for ingredient in ingredients:
+        if char == "(":
+            parentheses += 1
 
-        ingredient = ingredient.strip()
+        elif char == ")":
+            parentheses = max(0, parentheses - 1)
 
-        if ingredient:
-            cleaned.append(ingredient)
+        elif char == "," and parentheses == 0:
 
-    return cleaned
+            ingredient = "".join(current).strip()
+
+            if ingredient:
+                ingredients.append({
+                    "original": ingredient,
+                    "normalized": normalize_ingredient(ingredient)
+                })
+
+            current = []
+            continue
+
+        current.append(char)
+
+    last = "".join(current).strip()
+
+    if last:
+        ingredients.append({
+            "original": last,
+            "normalized": normalize_ingredient(last)
+        })
+
+    return ingredients
