@@ -8,6 +8,10 @@ from services.allergy_checker import check_allergens
 from services.allergy_checker import analyze_ingredients
 from services.ingredient_parser import parse_ingredients
 from services.gemini_service import GeminiService
+from components.header import show_header
+from components.sidebar import show_sidebar
+from components.ingredient_list import show_ingredients
+from components.analysis_card import show_analysis
 
 st.set_page_config(
     page_title="AI Food Allergy Scanner",
@@ -15,51 +19,14 @@ st.set_page_config(
     layout="wide"
 )
 
-st.title("AI Food Allergy Scanner")
-
-st.caption(
-    "Upload a food label and let AI analyze allergens based on your allergy profile."
-)
-
-st.divider()
+show_header()
 
 uploaded_file = st.file_uploader(
     "Upload Product Label",
     type=["jpg", "jpeg", "png"],
 )
 
-with st.sidebar:
-
-    st.header("👤 Allergy Profile")
-
-    allergies = st.multiselect(
-        "Select your allergies",
-        [
-            "Milk",
-            "Soy",
-            "Egg",
-            "Peanut",
-            "Gluten",
-            "Tree Nuts",
-            "Fish",
-            "Shellfish",
-            "Sesame",
-        ],
-    )
-
-    st.divider()
-
-    st.subheader("📌 Progress")
-
-    if allergies:
-        st.success("✅ Allergies Selected")
-    else:
-        st.info("⬜ Select Allergies")
-
-    if uploaded_file:
-        st.success("✅ Image Uploaded")
-    else:
-        st.info("⬜ Upload Image")
+allergies = show_sidebar(uploaded_file)
 
 
 if uploaded_file:
@@ -99,15 +66,12 @@ if uploaded_file:
 
         st.write(f"Detected **{len(ingredient_list)}** ingredients.")
 
+
     # ---------------- INGREDIENTS ---------------- #
 
         st.divider()
 
-        st.subheader("Ingredients Found")
-
-        for ingredient in ingredient_list:
-
-            st.write("•", ingredient["original"])
+        show_ingredients(ingredient_list)
 
         # ---------------- AI ANALYSIS ---------------- #
 
@@ -122,56 +86,9 @@ if uploaded_file:
                 allergies,
             )
 
-        st.subheader("AI Analysis")
+        
 
-        if analysis["safe"]:
-            st.success("🟢 SAFE")
-        else:
-            st.error("🔴 UNSAFE")
-
-        col1, col2, col3 = st.columns(3)
-
-        with col1:
-
-            st.metric(
-                "Risk Level",
-                analysis["risk"],
-            )
-
-        with col2:
-            st.metric(
-                "Ingredients",
-                len(ingredient_list)
-            )
-
-        with col3:
-
-            st.metric(
-                "Detected Allergens",
-                len(
-                    analysis["direct_allergens"]
-                ),
-            )
-
-        # ---------------- SUMMARY ---------------- #
-
-        with st.container(border=True):
-
-            st.markdown("### 📄 Summary")
-
-            st.write(
-                analysis["summary"]
-            )
-
-        # ---------------- RECOMMENDATION ---------------- #
-
-        with st.container(border=True):
-
-            st.markdown("### 💡 Recommendation")
-
-            st.write(
-                analysis["recommendation"]
-            )
+        show_analysis(analysis, ingredient_list)
 
         # ---------------- ALLERGENS ---------------- #
 
