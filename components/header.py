@@ -5,8 +5,10 @@ def show_header():
 
     st.title("🍎 AI Food Allergy Scanner")
 
-    st.caption(
-        "Analyze food labels instantly using OCR and AI to detect allergens."
+    st.markdown(
+        """
+        Analyze packaged food ingredients using **OCR + AI** to identify potential allergens based on your allergy profile.
+        """
     )
 
     st.divider()

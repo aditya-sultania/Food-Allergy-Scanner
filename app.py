@@ -12,12 +12,15 @@ from components.header import show_header
 from components.sidebar import show_sidebar
 from components.ingredient_list import show_ingredients
 from components.analysis_card import show_analysis
+from utils.styles import load_css
 
 st.set_page_config(
     page_title="AI Food Allergy Scanner",
     page_icon="🍎",
     layout="wide"
 )
+
+load_css()
 
 show_header()
 
@@ -66,13 +69,6 @@ if uploaded_file:
 
         st.write(f"Detected **{len(ingredient_list)}** ingredients.")
 
-
-    # ---------------- INGREDIENTS ---------------- #
-
-        st.divider()
-
-        show_ingredients(ingredient_list)
-
         # ---------------- AI ANALYSIS ---------------- #
 
         st.divider()
@@ -86,8 +82,8 @@ if uploaded_file:
                 allergies,
             )
 
+        show_ingredients(ingredient_list,analysis)
         
-
         show_analysis(analysis, ingredient_list)
 
         # ---------------- ALLERGENS ---------------- #

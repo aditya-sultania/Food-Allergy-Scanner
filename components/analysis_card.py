@@ -6,13 +6,14 @@ def show_analysis(analysis, ingredient_list):
 
     st.subheader("🧠 AI Analysis")
 
-    if analysis["safe"]:
+    if analysis["risk"] == "High":
+        st.error("🔴 HIGH RISK")
 
-        st.success("🟢 SAFE")
+    elif analysis["risk"] == "Medium":
+        st.warning("🟡 MEDIUM RISK")
 
     else:
-
-        st.error("🔴 UNSAFE")
+        st.success("🟢 LOW RISK")
 
     show_metrics(
                 analysis,
