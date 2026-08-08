@@ -29,7 +29,7 @@ uploaded_file = st.file_uploader(
     type=["jpg", "jpeg", "png"],
 )
 
-allergies = show_sidebar(uploaded_file)
+allergies = show_sidebar()
 
 
 if uploaded_file:
@@ -64,6 +64,7 @@ if uploaded_file:
             ingredient_list = parse_ingredients(
                 ingredients_text
             )
+            
 
         st.success("✅ OCR Completed")
 
@@ -82,7 +83,10 @@ if uploaded_file:
                 allergies,
             )
 
-        show_ingredients(ingredient_list,analysis)
+        
+        
+        with st.expander("Ingredients"):
+            show_ingredients(ingredient_list,analysis)
         
         show_analysis(analysis, ingredient_list)
 

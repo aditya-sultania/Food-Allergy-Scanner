@@ -14,29 +14,41 @@ ALLERGIES = [
 ]
 
 
-def show_sidebar(uploaded_file):
+def show_sidebar():
 
     with st.sidebar:
 
-        st.header("👤 Allergy Profile")
+        st.header("👤 User Profile")
+
+        st.caption("Guest User")
+
+        st.divider()
+
+        st.subheader("⚠ Allergy Profile")
 
         allergies = st.multiselect(
             "Select your allergies",
             ALLERGIES,
+            help="These allergies will be used by the AI when analyzing products."
         )
 
         st.divider()
 
-        st.subheader("📌 Progress")
+        st.subheader("💡 Tips")
 
-        if allergies:
-            st.success("✅ Allergies Selected")
-        else:
-            st.info("⬜ Select Allergies")
+        st.markdown(
+            """
+            - Use a clear image of the ingredient label
+            - Make sure the text is readable
+            - Include the complete ingredient list
+            - Always verify AI results with the product packaging
+            """
+        )
 
-        if uploaded_file:
-            st.success("✅ Image Uploaded")
-        else:
-            st.info("⬜ Upload Image")
+        st.divider()
+
+        st.info(
+            "Login functionality will be added later so your allergy profile can be saved."
+        )
 
     return allergies

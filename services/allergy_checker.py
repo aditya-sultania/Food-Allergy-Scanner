@@ -24,6 +24,8 @@ def analyze_ingredients(ingredient_list, selected_allergies):
 
     for ingredient in ingredient_list:
 
+        normalized = ingredient["normalized"]
+
         found = False
 
         for allergy in selected_allergies:
@@ -32,11 +34,12 @@ def analyze_ingredients(ingredient_list, selected_allergies):
 
             for keyword in keywords:
 
-                if keyword.lower() in ingredient.lower():
+                if keyword.lower() in normalized.lower():
 
                     unsafe.append({
                         "ingredient": ingredient,
-                        "allergy": allergy
+                        "allergy": allergy,
+                        "keyword": keyword
                     })
 
                     found = True
