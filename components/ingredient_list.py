@@ -1,26 +1,38 @@
 import streamlit as st
 
 
-def show_ingredients(ingredient_list,analysis):
+def show_ingredients(
+    safe_ingredients,
+    unsafe_ingredients
+):
 
     st.subheader("📋 Ingredients Found")
 
-    unsafe = set()
+    # Unsafe ingredients
+    for item in unsafe_ingredients:
 
-    for allergen in analysis["direct_allergens"]:
-        unsafe.add(allergen.lower())
-
-    for ingredient in ingredient_list:
-
-        name = ingredient["original"]
+        ingredient = item["ingredient"]
+        allergy = item["allergy"]
 
         with st.container(border=True):
 
-            if any(
-                x in name.lower()
-                for x in unsafe
-            ):
-                st.write(f"🔴 {name}")
+            st.markdown(
+                f"### 🔴 {ingredient['original']}"
+            )
 
-            else:
-                st.write(f"🟢 {name}")
+            st.caption(
+                f"⚠️ Matches your {allergy} allergy"
+            )
+
+    # Safe ingredients
+    for ingredient in safe_ingredients:
+
+        with st.container(border=True):
+
+            st.markdown(
+                f"### 🟢 {ingredient['original']}"
+            )
+
+            st.caption(
+                "No selected allergen detected"
+            )

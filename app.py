@@ -64,7 +64,11 @@ if uploaded_file:
             ingredient_list = parse_ingredients(
                 ingredients_text
             )
-            
+
+            safe_ingredients, unsafe_ingredients = analyze_ingredients(
+                ingredient_list,
+                allergies
+            )
 
         st.success("✅ OCR Completed")
 
@@ -86,7 +90,7 @@ if uploaded_file:
         
         
         with st.expander("Ingredients"):
-            show_ingredients(ingredient_list,analysis)
+            show_ingredients(safe_ingredients,unsafe_ingredients)
         
         show_analysis(analysis, ingredient_list)
 
