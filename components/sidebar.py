@@ -20,7 +20,9 @@ def show_sidebar():
 
         st.header("👤 User Profile")
 
-        st.caption("Guest User")
+        st.caption(
+            f"Welcome, **{st.session_state.user['username']}**"
+        )
 
         st.divider()
 
@@ -47,8 +49,13 @@ def show_sidebar():
 
         st.divider()
 
-        st.info(
-            "Login functionality will be added later so your allergy profile can be saved."
-        )
+        if st.button(
+            "🚪 Logout",
+            use_container_width=True
+        ):
+
+            st.session_state.user = None
+
+            st.rerun()
 
     return allergies

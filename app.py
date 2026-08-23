@@ -13,6 +13,10 @@ from components.sidebar import show_sidebar
 from components.ingredient_list import show_ingredients
 from components.analysis_card import show_analysis
 from utils.styles import load_css
+from database.db import initialize_database
+from components.login import show_login
+
+initialize_database()
 
 st.set_page_config(
     page_title="AI Food Allergy Scanner",
@@ -20,131 +24,105 @@ st.set_page_config(
     layout="wide"
 )
 
+# ---------------- SESSION ---------------- #
+
+if "user" not in st.session_state:
+    st.session_state["user"] = None
+
 load_css()
 
-show_header()
+if st.session_state.user is None:
 
-uploaded_file = st.file_uploader(
-    "Upload Product Label",
-    type=["jpg", "jpeg", "png"],
-)
+    show_login()
 
-allergies = show_sidebar()
+else:
+    show_header()
 
-
-if uploaded_file:
-
-    st.image(
-        uploaded_file,
-        use_container_width=True
+    uploaded_file = st.file_uploader(
+        "Upload Product Label",
+        type=["jpg", "jpeg", "png"],
     )
 
-    analyze = st.button(
-        "🔍 Analyze Product",
-        type="primary",
-        use_container_width=True,
-        disabled=(
-            uploaded_file is None
-            or len(allergies) == 0
+    allergies = show_sidebar()
+
+
+    if uploaded_file:
+
+        st.image(
+            uploaded_file,
+            use_container_width=True
         )
-    )
 
-    if analyze:
-
-        st.subheader("🔍 OCR Processing")
-
-        with st.spinner("Reading ingredients..."):
-
-            ocr_result = extract_text(uploaded_file)
-
-            clean_text = clean_ocr_text(ocr_result)
-
-            ingredients_text = extract_ingredients_section(clean_text)
-
-            ingredient_list = parse_ingredients(
-                ingredients_text
+        analyze = st.button(
+            "🔍 Analyze Product",
+            type="primary",
+            use_container_width=True,
+            disabled=(
+                uploaded_file is None
+                or len(allergies) == 0
             )
+        )
 
-            safe_ingredients, unsafe_ingredients = analyze_ingredients(
-                ingredient_list,
-                allergies
-            )
+        if analyze:
 
-        st.success("✅ OCR Completed")
+            st.subheader("🔍 OCR Processing")
 
-        st.write(f"Detected **{len(ingredient_list)}** ingredients.")
+            with st.spinner("Reading ingredients..."):
 
-        # ---------------- AI ANALYSIS ---------------- #
+                ocr_result = extract_text(uploaded_file)
 
-        st.divider()
+                clean_text = clean_ocr_text(ocr_result)
 
-        gemini = GeminiService()
+                ingredients_text = extract_ingredients_section(clean_text)
 
-        with st.spinner("AI is analyzing the ingredient list..."):
+                ingredient_list = parse_ingredients(
+                    ingredients_text
+                )
 
-            analysis = gemini.analyze_ingredients(
-                ingredient_list,
-                allergies,
-            )
+                safe_ingredients, unsafe_ingredients = analyze_ingredients(
+                    ingredient_list,
+                    allergies
+                )
 
-        
-        
-        with st.expander("Ingredients"):
-            show_ingredients(safe_ingredients,unsafe_ingredients)
-        
-        show_analysis(analysis, ingredient_list)
+            st.success("✅ OCR Completed")
 
-        # ---------------- ALLERGENS ---------------- #
+            st.write(f"Detected **{len(ingredient_list)}** ingredients.")
 
-        if analysis["direct_allergens"]:
+            # ---------------- AI ANALYSIS ---------------- #
 
-            with st.container(border=True):
+            st.divider()
 
-                st.markdown("### 🚨 Direct Allergens")
+            gemini = GeminiService()
 
-                for allergen in analysis["direct_allergens"]:
+            with st.spinner("AI is analyzing the ingredient list..."):
 
-                    st.error(allergen)
+                analysis = gemini.analyze_ingredients(
+                    ingredient_list,
+                    allergies,
+                )
+            
+            with st.expander("Ingredients"):
+                show_ingredients(safe_ingredients,unsafe_ingredients)
+            
+            show_analysis(analysis, ingredient_list)
+            st.success("✅ Analysis Complete")
 
-        if analysis["hidden_allergens"]:
+            # ---------------- DEBUG ---------------- #
 
-            with st.container(border=True):
+            with st.expander("🔧 Debug Information"):
 
-                st.markdown("### ⚠ Hidden Allergens")
+                st.markdown("### OCR Output")
+                st.write(ocr_result)
 
-                for allergen in analysis["hidden_allergens"]:
+                st.markdown("### Cleaned Text")
+                st.write(clean_text)
 
-                    st.warning(allergen)
+                st.markdown("### Ingredients Text")
+                st.write(ingredients_text)
 
-        if analysis["uncertain_ingredients"]:
+                st.markdown("### Parsed Ingredients")
+                st.write(ingredient_list)
 
-            with st.container(border=True):
-
-                st.markdown("### ❓ Ingredients Requiring Attention")
-
-                for item in analysis["uncertain_ingredients"]:
-
-                    st.info(item)
-
-
-        st.success("✅ Analysis Complete")
-
-        # ---------------- DEBUG ---------------- #
-
-        with st.expander("🔧 Debug Information"):
-
-            st.markdown("### OCR Output")
-            st.write(ocr_result)
-
-            st.markdown("### Cleaned Text")
-            st.write(clean_text)
-
-            st.markdown("### Ingredients Text")
-            st.write(ingredients_text)
-
-            st.markdown("### Parsed Ingredients")
-            st.write(ingredient_list)
-
-            st.markdown("### AI Response")
-            st.write(analysis)
+                st.markdown("### AI Response")
+                st.write(analysis)
 
