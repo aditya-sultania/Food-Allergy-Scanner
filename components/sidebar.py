@@ -1,5 +1,5 @@
 import streamlit as st
-
+from database.db import get_allergies, save_allergies
 
 ALLERGIES = [
     "Milk",
@@ -28,11 +28,28 @@ def show_sidebar():
 
         st.subheader("⚠ Allergy Profile")
 
+        saved = get_allergies(
+            st.session_state.user["id"]
+        )
+
         allergies = st.multiselect(
             "Select your allergies",
             ALLERGIES,
+            default=saved,
             help="These allergies will be used by the AI when analyzing products."
         )
+
+        if st.button(
+            "💾 Save Profile",
+            use_container_width=True
+        ):
+
+            save_allergies(
+                st.session_state.user["id"],
+                allergies
+            )
+
+            st.success("Allergy profile saved!")
 
         st.divider()
 
