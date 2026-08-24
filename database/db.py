@@ -30,6 +30,18 @@ def initialize_database():
     )
     """)
 
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS scan_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            product_name TEXT NOT NULL,
+            risk TEXT NOT NULL,
+            summary TEXT,
+            scanned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY(user_id) REFERENCES users(id)
+        )
+        """)
+
     conn.commit()
     conn.close()
 
@@ -57,6 +69,8 @@ def save_allergies(user_id, allergies):
             ),
         )
 
+
+
     conn.commit()
     conn.close()
 
@@ -80,3 +94,56 @@ def get_allergies(user_id):
     conn.close()
 
     return [row[0] for row in rows]
+
+
+def save_scan(user_id, product_name, risk, summary):
+
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        """
+        INSERT INTO scan_history(
+            user_id,
+            product_name,
+            risk,
+            summary
+        )
+        VALUES(?,?,?,?)
+        """,
+        (
+            user_id,
+            product_name,
+            risk,
+            summary,
+        ),
+    )
+
+    conn.commit()
+    conn.close()
+
+
+def get_recent_scans(user_id, limit=5):
+
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        """
+        SELECT product_name,
+               risk,
+               summary,
+               scanned_at
+        FROM scan_history
+        WHERE user_id=?
+        ORDER BY scanned_at DESC
+        LIMIT ?
+        """,
+        (user_id, limit),
+    )
+
+    rows = cursor.fetchall()
+
+    conn.close()
+
+    return rows

@@ -1,15 +1,19 @@
 import os
 import json
 import re
+import streamlit as st
 from dotenv import load_dotenv
 from google import genai
 from prompts.allergy_prompt import build_prompt
 
 load_dotenv()
 
-client = genai.Client(
-    api_key=os.getenv("GEMINI_API_KEY")
-)
+try:
+    API_KEY = st.secrets["GEMINI_API_KEY"]
+except Exception:
+    API_KEY = os.getenv("GEMINI_API_KEY")
+
+client = genai.Client(api_key=API_KEY)
 
 MODEL = "gemini-3.6-flash"   
 

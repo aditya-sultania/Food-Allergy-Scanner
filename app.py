@@ -13,8 +13,9 @@ from components.sidebar import show_sidebar
 from components.ingredient_list import show_ingredients
 from components.analysis_card import show_analysis
 from utils.styles import load_css
-from database.db import initialize_database
+from database.db import initialize_database, save_scan
 from components.login import show_login
+
 
 initialize_database()
 
@@ -45,6 +46,9 @@ else:
 
     allergies = show_sidebar()
 
+    if not allergies:
+        st.warning("Please select at least one allergy before analyzing.")
+        st.stop()
 
     if uploaded_file:
 
@@ -88,6 +92,10 @@ else:
 
             st.write(f"Detected **{len(ingredient_list)}** ingredients.")
 
+            if not ingredient_list:
+                st.error("No ingredients could be detected. Please upload a clearer image.")
+                st.stop()
+
             # ---------------- AI ANALYSIS ---------------- #
 
             st.divider()
@@ -96,16 +104,29 @@ else:
 
             with st.spinner("AI is analyzing the ingredient list..."):
 
-                analysis = gemini.analyze_ingredients(
-                    ingredient_list,
-                    allergies,
-                )
+                try:
+                    analysis = gemini.analyze_ingredients(
+                        ingredient_list,
+                        allergies
+                    )
+                except Exception:
+                    st.error(
+                        "AI analysis is temporarily unavailable. Please try again."
+                    )
+                    st.stop()
             
             with st.expander("Ingredients"):
                 show_ingredients(safe_ingredients,unsafe_ingredients)
             
             show_analysis(analysis, ingredient_list)
             st.success("✅ Analysis Complete")
+
+            save_scan(
+                st.session_state.user["id"],
+                uploaded_file.name,
+                analysis["risk"],
+                analysis["summary"],
+            )
 
             # ---------------- DEBUG ---------------- #
 
